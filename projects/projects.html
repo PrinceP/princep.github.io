@@ -41,6 +41,15 @@
 
       <div class="grid gap-6">
           <div class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition">
+              <h3 class="text-xl font-semibold mb-2 text-blue-900">comma.ai balltoss</h3>
+              <p class="text-gray-600 mb-4">31 remote slots on comma.ai's three real SO-101-style arms, driven over HTTP: a pipelined controller for a 400 ms watchdog, a camera-fitted arm model, a gentle close that stays under the gripper servo's overload limit, and a MuJoCo planner that simulates each grasp before trying it. No ball was ever lifted; the write-up covers each failure and its cause.</p>
+              <div class="flex items-center gap-4 text-sm font-medium">
+                  <a href="../blogs/2026-12-05-Comma-Balltoss/" class="flex items-center gap-1.5 text-blue-600 hover:text-blue-800 transition">
+                      <i data-lucide="book-open" class="w-4 h-4"></i> Write-up and video
+                  </a>
+              </div>
+          </div>
+          <div class="p-6 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition">
               <h3 class="text-xl font-semibold mb-2 text-blue-900">XLeRobot ping-pong ball balancing</h3>
               <p class="text-gray-600 mb-4">Both SO-101 arms of my MakerMods XLeRobot balance a ping-pong ball on a paddle at the same time, for about 4 minutes (249 s and 245 s), each seeing its ball only through its own wrist camera. zecice's PPO controller, trained in MuJoCo, runs unchanged on a Jetson Orin; the work was calibration, cameras, a white-ball detector, servo gains and running two arms at once.</p>
               <div class="flex items-center gap-4 text-sm font-medium">

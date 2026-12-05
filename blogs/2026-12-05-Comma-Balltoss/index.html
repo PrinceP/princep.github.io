@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>comma.ai Balltoss: 31 Slots, 0 Points - Prince</title>
+<meta name="description" content="Five days and 31 remote slots on comma.ai's balltoss rig: keeping three real arms alive over HTTP, aiming from a fisheye camera, a gripper that lets go by itself, and a MuJoCo grasp planner. No ball was ever lifted; this is what went wrong and why.">
+<style>
+<meta name="description" content="Both SO-101 arms of a MakerMods XLeRobot balance a ping-pong ball on a paddle at the same time, each using only its own wrist camera, with a PPO controller trained in MuJoCo and run unchanged on a Jetson Orin.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --raised: #ffffff;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --border: rgba(11,11,11,0.10);
+  --accent: #2a78d6;
+  --s1: #2a78d6;   /* left arm */
+  --s2: #eb6834;   /* right arm */
+  --warn-bg: #fff4e5;
+  --warn-ink: #7a4100;
+  --code-bg: #f0efec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #202020;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --accent: #3987e5; --s1: #3987e5; --s2: #d95926;
+    --warn-bg: #2b2012; --warn-ink: #f3c07a; --code-bg: #262624;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #202020;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --accent: #3987e5; --s1: #3987e5; --s2: #d95926;
+  --warn-bg: #2b2012; --warn-ink: #f3c07a; --code-bg: #262624;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+a { color: var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--border); background: var(--surface); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-weight: 650; letter-spacing: -0.01em; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+nav.toc a { color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover { color: var(--ink); text-decoration: underline; }
+.theme-btn { border: 1px solid var(--border); background: var(--raised); color: var(--ink-2); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; letter-spacing: -0.02em; margin: 40px 0 12px; }
+h2 { font-size: 26px; letter-spacing: -0.01em; margin: 64px 0 8px; padding-top: 8px; }
+h3 { font-size: 18px; margin: 32px 0 8px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 760px; }
+.small { font-size: 14px; color: var(--ink-2); }
+.muted { color: var(--muted); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); padding: 14px 16px; border-radius: 10px; overflow-x: auto; line-height: 1.5; margin: 0 0 16px; }
+pre code { background: none; padding: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+video { width: 100%; height: auto; display: block; border-radius: 10px; background: #000; }
+.video-card { padding: 10px; }
+.caption { font-size: 14px; color: var(--ink-2); margin: 10px 4px 2px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.stat .v { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 13px; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } nav.toc { display: none; } }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.links a { display: inline-block; border: 1px solid var(--border); background: var(--raised); border-radius: 8px; padding: 6px 12px; font-size: 14px; text-decoration: none; }
+.links a:hover { border-color: var(--accent); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 13px; }
+td.n, th.n { text-align: right; }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 16px; }
+.note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; font-size: 14.5px; margin: 0 0 16px; }
+ul.tight { margin: 0 0 14px; padding-left: 22px; }
+ul.tight li { margin: 4px 0; }
+/* diagram */
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram .box { fill: var(--raised); stroke: var(--axis); stroke-width: 1.2; }
+.diagram .boxhi { fill: var(--raised); stroke: var(--accent); stroke-width: 1.6; }
+.diagram text { fill: var(--ink); font-size: 13px; }
+.diagram .sub { fill: var(--ink-2); font-size: 11.5px; }
+.diagram .arrow { stroke: var(--ink-2); stroke-width: 1.5; fill: none; marker-end: url(#ah); }
+.diagram .loop { stroke: var(--muted); stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; marker-end: url(#ah2); }
+/* duration bars */
+.bars { display: grid; gap: 10px; margin: 6px 0 4px; }
+.bar-row { display: grid; grid-template-columns: 90px 1fr 64px; align-items: center; gap: 10px; font-size: 14px; }
+.bar-track { height: 14px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 0 4px 4px 0; }
+.bar-row .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+footer { margin: 72px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--border); font-size: 14px; color: var(--ink-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><a href="../../index.html" style="color:inherit;text-decoration:none">Prince</a> <span class="muted">/</span> <a href="../blog.html" style="color:inherit;text-decoration:none">Blogs</a> <span class="muted">/</span> <a href="../../projects/projects.html" style="color:inherit;text-decoration:none">Projects</a></div>
+    <nav class="toc" aria-label="Sections">
+      <a href="#demo">Demo</a><a href="#game">The game</a><a href="#control">Control</a><a href="#aim">Aiming</a><a href="#grip">Gripper</a><a href="#sim">Sim planner</a><a href="#safety">Safety</a><a href="#log">Slot log</a><a href="#lessons">Lessons</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="small muted" style="margin:32px 0 -24px">2026-12-05</p>
+  <h1>31 slots, 0 points: five days on comma.ai's remote robot-arm balltoss</h1>
+  <p class="lede"><a href="https://balltoss.comma.ai">comma.ai balltoss</a> lets anyone book a 4.5-minute slot on three real robot arms in their office and drive them over the internet. The goal is to throw balls high. I played 31 slots as <a href="https://github.com/PrinceP">@PrinceP</a> between 30 November and 4 December, most of them overnight with an automatic booking loop. Every slot scored 0.0: my arms never picked up a ball. This post covers what went wrong in each layer, how each problem was found and what I would do differently.</p>
+
+  <section id="demo" aria-labelledby="demo-h">
+    <h2 id="demo-h" class="sr-only" style="margin-top:28px">Demo</h2>
+    <div class="card video-card">
+      <video controls playsinline preload="metadata" poster="media/balltoss-closest-grasp-20261204-poster.jpg">
+        <source src="media/balltoss-closest-grasp-20261204.mp4" type="video/mp4">
+        Your browser can't play this video. <a href="media/balltoss-closest-grasp-20261204.mp4">Download it</a>.
+      </video>
+      <p class="caption">The closest I got: my last slot (4 Dec, 21:10 IST), from the rig's overhead fisheye camera, brightened. The middle arm comes down on a ball (green) with a plan from the MuJoCo grasp planner. The gripper closes and stops at 2525 ticks, the width of a ball, so the jaws touch it. On the lift the ball stays on the floor. 26 s clip.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">31</div><div class="l">slots played (plus 4 lost to rig or server faults)</div></div>
+      <div class="stat"><div class="v">0.0</div><div class="l">score in every slot: no ball ever left the floor</div></div>
+      <div class="stat"><div class="v">~200</div><div class="l">grasp tries, 2–16 per slot</div></div>
+      <div class="stat"><div class="v">51</div><div class="l">commits, most of them a fix after a slot</div></div>
+    </div>
+  </section>
+
+  <section id="game">
+    <h2>The game</h2>
+    <div class="grid2">
+      <div>
+        <ul class="tight">
+          <li>Three SO-101-style arms (<code>left</code>, <code>middle</code>, <code>right</code>), each with 6 STS3215 servos (position 0–4095 ticks). They sit at the bottom of a sloped mat with six green balls.</li>
+          <li>One overhead fisheye camera. A tracker (SAM 3.1) finds balls and arms. A ball scores while its centre is above a red line <i>in the image</i> and not inside an arm outline. Several balls at once give a multiplier.</li>
+          <li>Balls roll back down to the arms, so the points come from airtime: grab, swing, release.</li>
+          <li>You get 4.5 minutes, at most one slot per hour, at most 2 reservations, booked up to 2 h ahead.</li>
+          <li>Control is HTTP: <code>start</code> an arm, then send joint <code>target</code>s. If no target arrives within 400 ms, the server stops the session and the arm holds its pose.</li>
+        </ul>
+      </div>
+      <div>
+        <p>The public API is generous: a 10 fps overlay with ball positions, a 20 fps H.264 camera stream, live joint readings of whoever is playing, and full replays of the top-10 runs. Before my first slot I downloaded the leaderboard replays and timed every scoring interval:</p>
+        <div class="table-wrap"><table>
+          <tr><th>Rank (30 Nov)</th><th class="n">Score</th><th class="n">Scoring throws</th><th>Style</th></tr>
+          <tr><td>1 srirangam-r</td><td class="n">9.20</td><td class="n">8</td><td>3 arms lift and whip together</td></tr>
+          <tr><td>2 mpurnell1</td><td class="n">7.70</td><td class="n">17</td><td>single-arm throws, fast cycle</td></tr>
+          <tr><td>3 thraj0103</td><td class="n">5.10</td><td class="n">3</td><td>3 arms together, slow</td></tr>
+        </table></div>
+        <p class="small">A 3-ball throw scores about 3–4× a single-arm throw because of the multiplier. By 3 December others were scoring 14.8 and 78.7 on the same rig.</p>
+      </div>
+    </div>
+    <p>My plan was the top player's approach (three arms throwing together) at the second player's cycle speed. The throw itself was never the problem. Picking up a ball was.</p>
+  </section>
+
+  <section id="control">
+    <h2>Layer 1: keeping the arms alive</h2>
+    <p><b>Slot 1 (1 Dec, 01:30 IST): the arms never moved.</b> My controller started all three arms, waited for all three replies, and only then started the keepalive. The first target reached each arm 0.5–0.7 s after <code>start</code>, so the 400 ms watchdog had already stopped every session. The server answered every target with <code>502 "Control session has stopped"</code>. A local simulation with the measured latency (~220 ms round trip) reproduced it. A "fix" that staggered the starts made the gap worse.</p>
+    <p><b>Slot 2: the arms moved but kept stopping.</b> I sent one request per arm at a time and waited for the reply, so targets went out every 260–310 ms. Any slow reply went past 400 ms.</p>
+    <p><b>The fix:</b> each arm gets <code>start</code>, an immediate hold target in the same coroutine, then its own 10 Hz keepalive. Targets are pipelined (up to 4 in flight, with a sequence number the server orders by), and moves never wait on the network. Only "session has stopped" marks an arm dead, and a dead arm restarts at once. From slot 3 on, all three arms ran the full 4.5 minutes in every slot.</p>
+  </section>
+
+  <section id="aim">
+    <h2>Layer 2: aiming at a ball you can only see from above</h2>
+    <p>Slot 3 showed the next problem: my grasp poses came from other players' recorded joints, and the balls were somewhere else. Every grab closed on air. Each grab also read "HOLDING", because I read the gripper while it was still closing. A gripper reading is not a ball sensor.</p>
+    <p>So I spent slot 4 on calibration only. Each arm went through 60 slow, held, safe poses, one arm at a time. I logged the joints and found the gripper tip in the recording, then fitted a camera and arm model to those points (median error 18 px in a 960×720 fisheye image). With that model, <code>play.py --ik</code> aims at the balls the overlay reports.</p>
+    <p>The next ten slots were a list of geometry problems, each found by drawing the target ball and the model's tip on the slot video:</p>
+    <ul class="tight">
+      <li>Wrist roll 2050 opened the jaws vertically, so the lower jaw landed on top of the ball and pinned it.</li>
+      <li>With the jaws opening sideways, the ball sat outside the fixed jaw on every miss: the jaw gap is about 1.5 cm to one side of the roll axis.</li>
+      <li>In the tight pile, the open jaw hit neighbouring balls and pushed the whole cluster.</li>
+      <li>Near the image edge and near the arms' own bases, where the fisheye distorts most, the jaws landed beside the ball.</li>
+      <li>I checked camera drift with ORB + RANSAC against the calibration recording. Every slot matched within about 1 px, so the error was in my arm model, not the camera.</li>
+    </ul>
+  </section>
+
+  <section id="grip">
+    <h2>Layer 3: a gripper that lets go by itself</h2>
+    <p>On 2 December (18:50 IST) the jaws closed on a ball twice, and both times the ball fell out on the lift. <code>/status</code> showed <code>gripper_limited</code>: about 0.4 s after the jaw stalled on the ball, the rig backed it open (2436 → 2793 ticks). That explained the earlier slips too.</p>
+    <p>Later the rig started reporting servo faults in <code>/status</code>, which showed the cause: the gripper servo's own overload protection trips after about 0.5 s at an error of 33 ticks or more. A normal "close to fully shut" command puts the target hundreds of ticks past a ball. So the job became a <b>gentle close</b>: close fast to just above ball width, then let the target lead the jaw reading by only 22 ticks, detect a stall, and hold just inside the contact point.</p>
+    <p>The hard part was that readings refresh only about every 0.5 s (each value arrives twice), while the servo trips in about 0.5 s. It took six slots and six versions of the close (lead 100 → 60 → 35 → 30 → 45 → 22, stall detection by polls, then by time). From 3 December (15:30 IST) on, the gripper never tripped again. By then, though, the jaws were not reaching the ball at all, which pointed back at aiming.</p>
+  </section>
+
+  <section id="sim">
+    <h2>Layer 4: a MuJoCo grasp planner</h2>
+    <p>I replayed one slot's commands in MuJoCo with the official SO-101 model, with ticks fitted to the calibration tips. My simple planar model had held the gripper 29–53° off vertical, with the ball 2–4.5 cm off the jaw plane. So I built <code>sim_true</code>: a planner that builds the rig in MuJoCo (arms, cables, current ball positions from the overlay), runs IK for 8 jaw directions, and <b>simulates the grasp</b>. A plan counts only if the simulated jaws close on the ball and lift it. The plan must also stay off the floor with the arm 1 cm lower than modelled, and still lift the ball with the arm 1.5 cm higher.</p>
+    <p>That planner then needed its own fixes, each found from a slot video:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Slot (IST)</th><th>What the video showed</th><th>Fix</th></tr>
+      <tr><td>3 Dec 23:40</td><td>The jaws ended 40–50 px from the ball, toward the base</td><td>The rig limits middle wrist roll to 2048–4095, so planned rolls of ~1100 were clamped. The planner now reads each arm's joint limits from the <code>start</code> reply.</td></tr>
+      <tr><td>4 Dec 00:55</td><td>The nearest 3 balls had no plan under that limit</td><td>Try every reachable ball within a 12 s budget</td></tr>
+      <tr><td>4 Dec 04:10</td><td>Every close stopped at ~2385 ticks, level with the ball top</td><td>The mesh jaw tips sit ~3 cm below the real tips. Plan with the arm base raised (<code>jaw_dz</code> 3 cm).</td></tr>
+      <tr><td>4 Dec 05:35</td><td>The budget was used up on balls with no plan</td><td>Skip those balls for the rest of the slot</td></tr>
+      <tr><td>4 Dec 15:45</td><td>The fixed jaw came down on the touching neighbour ball</td><td>Reject jaw directions with a neighbour within 11 cm and 40° of the jaw axis</td></tr>
+      <tr><td>4 Dec 21:10</td><td>Three closes stopped at ball width (2476–2525) but slipped; one fixed jaw was still on a neighbour</td><td><code>jaw_dz</code> 4.5 cm and a 55° cone. <b>Never tested:</b> my booking loop stopped after this slot.</td></tr>
+    </table></div>
+    <p>The last slot was the first in which closes stopped at the width of a ball (~2540 ticks is a full-width grip on the ball's middle). Readings a little below that mean the jaws pinched the ball above its widest point, so it rolled out on the lift. That is the slip in the video at the top.</p>
+  </section>
+
+  <section id="safety">
+    <h2>Not breaking someone else's robot</h2>
+    <p>The arms are real and are in comma's office: "When it breaks, a human has to fix it." I damaged things twice, and both times led to a rule:</p>
+    <ul class="tight">
+      <li><b>2 Dec, 08:25 IST:</b> a near-vertical grasp pointed the open moving jaw down. It hit the floor and was pushed past its open stop (3351 vs 3145), and the middle gripper stopped responding for the rest of the slot. That strategy was removed. Descent now stops if the jaw reads past open, and an arm whose gripper reads past open stops grasping.</li>
+      <li><b>4 Dec, 08:30 IST:</b> a reach pressed the middle gripper against the right arm's base and its cable. The elbow stopped ~105 ticks short and overloaded about 1 s later. Fixes: no fallback plan for a ball within 25 cm of another arm's base. A stall guard in every move holds any joint that stays more than 80 ticks short and still for 0.7 s.</li>
+    </ul>
+    <p>Other standing rules: no descent step below 1 cm, reach limits on lift and elbow, at most 2 tries per ball spot, and an arm that faults stays off for the rest of the slot with no restarts. One guard caused its own problem: the first stall guard fired three times falsely, because stillness from the gripper close carried over into the lift. Each slot was replayed offline through new guards before they went live.</p>
+  </section>
+
+  <section id="log">
+    <h2>Running it overnight</h2>
+    <p>Slots open up to 2 h ahead and fill quickly, and the best free times were at night in India. A small loop (<code>scripts/overnight.py</code>) checked the server's <code>down</code> flag, kept two reservations booked, ran <code>play.py</code> in each slot, and archived the result, the joint log and the slot recording. Between slots I read the recording, found the next failure, fixed it and committed. This was done together with Claude Code, which kept the loop running and reported each result. The commit history reads like a slot diary: 51 commits, most titled with the slot that prompted them.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Slot (IST)</th><th class="n">Score</th><th>Main failure</th></tr>
+      <tr><td>1 Dec 01:30</td><td class="n">0.0</td><td>400 ms watchdog stopped all sessions before the first target</td></tr>
+      <tr><td>1 Dec 10:50</td><td class="n">0.0</td><td>One request in flight per arm; sessions kept stopping</td></tr>
+      <tr><td>1 Dec 14:45</td><td class="n">0.0</td><td>Control solved; poses aimed where the balls weren't</td></tr>
+      <tr><td>1 Dec 17:45</td><td class="n">–</td><td>Calibration only (60 poses per arm)</td></tr>
+      <tr><td>1 Dec 20:55</td><td class="n">0.0</td><td>First IK slot: on target, but the jaw pinned the ball top</td></tr>
+      <tr><td>2 Dec 02:40</td><td class="n">0.0</td><td>Two servo overloads; reach limits added</td></tr>
+      <tr><td>2 Dec 08:25</td><td class="n">0.0</td><td>Jaw forced past open; middle gripper lost</td></tr>
+      <tr><td>2 Dec 13:35</td><td class="n">0.0</td><td>Sim replay: the planar model was 29–53° off</td></tr>
+      <tr><td>2 Dec 18:50</td><td class="n">0.0</td><td>Ball in the jaws, released by the gripper limiter</td></tr>
+      <tr><td>3 Dec 14:15</td><td class="n">0.0</td><td>Limiter = servo overload at a 33-tick error</td></tr>
+      <tr><td>3 Dec 15:30</td><td class="n">0.0</td><td>No limiter trips; the jaws landed beside the balls</td></tr>
+      <tr><td>3 Dec 23:40</td><td class="n">0.0</td><td>Planned wrist roll clamped by the rig limit</td></tr>
+      <tr><td>4 Dec 04:10</td><td class="n">0.0</td><td>Jaws stopped level with the ball tops</td></tr>
+      <tr><td>4 Dec 08:30</td><td class="n">0.0</td><td>Middle elbow overload against the right arm's base</td></tr>
+      <tr><td>4 Dec 15:45</td><td class="n">0.0</td><td>Fixed jaw on the neighbour ball</td></tr>
+      <tr><td>4 Dec 21:10</td><td class="n">0.0</td><td>Ball-width contacts, ball slipped on the lift</td></tr>
+    </table></div>
+    <p class="small">Selected slots; 31 played in total. 4 more were lost: two rig self-check failures, one maintenance window and one server outage.</p>
+  </section>
+
+  <section id="lessons">
+    <h2>Lessons</h2>
+    <ul class="tight">
+      <li><b>Look at the video first.</b> Logs and gripper readings misled me again and again ("held" with empty jaws). Each real cause came from drawing the plan on the slot video.</li>
+      <li><b>One real try is precious.</b> With 4.5 minutes per hour and ~7 grasps per slot, a fix that needs three slots to check costs a day. The offline replay of each slot's first frame through the planner was the best investment. I should have built it on day 1, not day 3.</li>
+      <li><b>Model the real geometry early.</b> Two days went into hand-tuned offsets ("aim 1.5 cm left", "3 cm higher") that the MuJoCo model got right, or showed were wrong, at once.</li>
+      <li><b>The rig has its own controller.</b> The gripper limiter, the joint limits in the <code>start</code> reply and the 0.5 s status refresh shaped everything. I found each one by surprise.</li>
+      <li><b>Copy what works.</b> The top replays hold the ball for about 5 s before a lift that goes straight into the throw. A closer copy of a working grasp might have beaten my own planner.</li>
+    </ul>
+    <p>The competition is still open, and the last fix (deeper plans, wider neighbour cone) is untested. If I go back, the first slot will tell whether a ball-width close at ball-centre height finally lifts one.</p>
+  </section>
+
+  <footer>
+    Game, rig, camera, tracker and scoring by <a href="https://comma.ai">comma.ai</a> (<a href="https://balltoss.comma.ai">balltoss.comma.ai</a>); the video is from my own slot's recording. SO-101 model files by TheRobotStudio, MuJoCo by Google DeepMind. Thanks to the comma team for running real robots for strangers on the internet, and for fixing them.
+  </footer>
+</main>
+
+<script>
+(function () {
+  // Theme toggle: OS default, then the viewer's choice (remembered when storage works).
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
